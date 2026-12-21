@@ -9,13 +9,13 @@ struct BudgetVerdict {
     headroom_p99: i64  = 0,
 }
 
-fn budget_diagnostic(rc: i64) -> const u8[:] {
+inline fn budget_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "insufficient samples (<3) or invalid SLA thresholds"; }
     return "latency SLA budget exceeded";
 }
 
-fn check_budget(samples: i64, p50: i64, p99: i64, max_p50: i64, max_p99: i64) -> BudgetVerdict {
+inline fn check_budget(samples: i64, p50: i64, p99: i64, max_p50: i64, max_p99: i64) -> BudgetVerdict {
     if samples < 3 || p50 < 0 || p99 < p50 || !perf_budget_core::thresholds_ok(max_p50, max_p99) {
         return BudgetVerdict { ok: false, rc: 1, headroom_p99: 0 };
     }
